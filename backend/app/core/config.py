@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -37,6 +38,24 @@ class Settings(BaseSettings):
     transcribe_compute_type: str = "int8"
     max_context_chunks: int = 5
     max_summary_chars: int = 8000
+
+    @model_validator(mode="after")
+    def _normalize_database_url(self) -> Settings:
+        url = self.database_url.strip()
+
+        if url.startswith("jdbc:postgresql://"):
+            url = url.removeprefix("jdbc:")
+
+        parsed = urlsplit(url)
+        if parsed.scheme in {"postgresql", "postgres"}:
+            url = urlunsplit(("postgresql+asyncpg", parsed.netloc, parsed.path, parsed.query, parsed.fragment))
+        elif parsed.scheme in {"mongodb", "mongodb+srv"}:
+            raise ValueError(
+                "MongoDB URLs are not supported by this backend yet; use SQLite or PostgreSQL with SQLAlchemy."
+            )
+
+        self.database_url = url
+        return self
 
     @field_validator("storage_dir", mode="before")
     @classmethod

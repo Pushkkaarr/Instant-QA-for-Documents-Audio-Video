@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+.pytest_cache/
+.coverage
+.venv/
+venv/
+*.pyc
+
+# Node / Angular
+node_modules/
+dist/
+coverage/
+
+# Local data
+backend/storage/
+backend/backend.db
+*.sqlite3
+
+# Environment files
+.env

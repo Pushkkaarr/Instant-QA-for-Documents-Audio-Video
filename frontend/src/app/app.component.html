@@ -1,0 +1,119 @@
+<main class="app-shell">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">AI-powered document & multimedia Q&A</p>
+      <h1>Upload a file, ask questions, and jump to the right moment.</h1>
+      <p class="hero-copy">
+        Search PDFs, audio, and video with one interface. Summaries, timestamps, and in-line playback are ready.
+      </p>
+    </div>
+    <button class="ghost-button" type="button" (click)="reloadDocuments()">Refresh</button>
+  </header>
+
+  <section class="dashboard">
+    <article class="panel upload-panel">
+      <div class="panel-heading">
+        <h2>Upload</h2>
+        <span>PDF, audio, or video</span>
+      </div>
+      <input type="file" accept=".pdf,audio/*,video/*,.mp3,.wav,.m4a,.mp4,.mov,.webm" (change)="onFileSelected($event)" />
+      <button class="primary-button" type="button" (click)="upload()" [disabled]="isUploading || !selectedFile">
+        {{ isUploading ? 'Uploading…' : 'Upload file' }}
+      </button>
+      <p class="status success" *ngIf="uploadMessage">{{ uploadMessage }}</p>
+      <p class="status error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    </article>
+
+    <article class="panel documents-panel">
+      <div class="panel-heading">
+        <h2>Documents</h2>
+        <span>{{ documents.length }} item(s)</span>
+      </div>
+
+      <div class="document-list" *ngIf="documents.length; else noDocuments">
+        <button
+          type="button"
+          class="document-card"
+          *ngFor="let document of documents"
+          [class.active]="document.id === selectedDocument?.id"
+          (click)="selectDocument(document)"
+        >
+          <strong>{{ document.filename }}</strong>
+          <span>{{ document.document_type | uppercase }} · {{ document.status }}</span>
+        </button>
+      </div>
+
+      <ng-template #noDocuments>
+        <p class="empty-state">Nothing uploaded yet. Drop a file in the upload panel to get started.</p>
+      </ng-template>
+    </article>
+  </section>
+
+  <section class="panel detail-panel" *ngIf="selectedDocument as document">
+    <div class="panel-heading">
+      <div>
+        <h2>{{ document.filename }}</h2>
+        <span>{{ document.content_type }} · {{ document.document_type }}</span>
+      </div>
+      <button class="primary-button subtle" type="button" (click)="generateSummary(document)" [disabled]="isBusy">
+        Summarize
+      </button>
+    </div>
+
+    <div class="summary-card">
+      <h3>Summary</h3>
+      <p>{{ summaryMessage || document.summary || 'Click Summarize to generate a concise overview.' }}</p>
+    </div>
+
+    <div class="media-card" *ngIf="isMediaDocument && selectedMediaUrl">
+      <h3>Media playback</h3>
+      <audio #mediaPlayer *ngIf="isAudio(document)" controls [src]="selectedMediaUrl"></audio>
+      <video #mediaPlayer *ngIf="isVideo(document)" controls [src]="selectedMediaUrl"></video>
+    </div>
+
+    <div class="split-grid">
+      <div class="chat-card">
+        <h3>Chat</h3>
+        <div class="chat-history">
+          <div class="chat-bubble user" *ngFor="let entry of chatHistory" [class.assistant]="entry.role === 'assistant'">
+            <span>{{ entry.role === 'user' ? 'You' : 'Assistant' }}</span>
+            <p>{{ entry.text }}</p>
+          </div>
+        </div>
+
+        <div class="composer">
+          <textarea [(ngModel)]="question" rows="3" placeholder="Ask something about this file…"></textarea>
+          <button class="primary-button" type="button" (click)="askQuestion(document)" [disabled]="isBusy || !question.trim()">
+            Ask
+          </button>
+        </div>
+      </div>
+
+      <div class="timestamps-card">
+        <h3>Timestamps</h3>
+        <div class="composer inline">
+          <input [(ngModel)]="timestampQuery" type="text" placeholder="Search a topic…" />
+          <button class="primary-button" type="button" (click)="searchTimestamps(document)" [disabled]="isBusy || !timestampQuery.trim()">
+            Find
+          </button>
+        </div>
+
+        <div class="timestamp-list" *ngIf="timestampMatches.length; else noTimestamps">
+          <div class="timestamp-item" *ngFor="let match of timestampMatches">
+            <div>
+              <p class="timestamp-range">{{ formatTime(match.start_seconds) }} — {{ formatTime(match.end_seconds) }}</p>
+              <p>{{ match.text }}</p>
+            </div>
+            <button class="ghost-button" type="button" (click)="playMatch(match)" [disabled]="!isMediaDocument || match.start_seconds == null">
+              Play
+            </button>
+          </div>
+        </div>
+
+        <ng-template #noTimestamps>
+          <p class="empty-state">Search for a topic to surface the most relevant timestamps.</p>
+        </ng-template>
+      </div>
+    </div>
+  </section>
+</main>

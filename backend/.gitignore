@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+.pytest_cache/
+.coverage
+.venv/
+venv/
+*.pyc
+
+# Local data
+storage/
+backend.db
+

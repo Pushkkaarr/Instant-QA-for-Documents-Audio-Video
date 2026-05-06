@@ -13,7 +13,7 @@ A full-stack demo for uploading PDFs, audio, and video files, then chatting with
 
 ## Stack
 
-- **Backend:** FastAPI, SQLAlchemy, PostgreSQL, Gemini API, Whisper-compatible transcription
+- **Backend:** FastAPI, SQLAlchemy, SQLite/PostgreSQL, Gemini API, Whisper-compatible transcription
 - **Frontend:** Angular
 - **Infra:** Docker, Docker Compose, GitHub Actions
 
@@ -26,6 +26,7 @@ A full-stack demo for uploading PDFs, audio, and video files, then chatting with
 3. `uvicorn app.main:app --reload`
 
 The API docs are available at `/docs`.
+
 
 ### Frontend
 
